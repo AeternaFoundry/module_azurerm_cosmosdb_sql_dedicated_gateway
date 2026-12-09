@@ -4,5 +4,15 @@ resource "azurerm_cosmosdb_sql_dedicated_gateway" "cosmosdb_sql_dedicated_gatewa
   cosmosdb_account_id = each.value.cosmosdb_account_id
   instance_count      = each.value.instance_count
   instance_size       = each.value.instance_size
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
