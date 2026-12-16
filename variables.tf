@@ -27,10 +27,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_sql_dedicated_gateways : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.cosmosdb_account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_dedicated_gateways : (
         contains(["Cosmos.D8s", "Cosmos.D4s", "Cosmos.D16s"], v.instance_size)
       )
     ])
-    error_message = "must be one of: Cosmos.D8s, Cosmos.D4s, Cosmos.D16s"
+    error_message = "must be one of: \"Cosmos.D8s\", \"Cosmos.D4s\", \"Cosmos.D16s\""
   }
   validation {
     condition = alltrue([
@@ -40,6 +48,5 @@ EOT
     ])
     error_message = "must be between 1 and 5"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
